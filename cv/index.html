@@ -63,6 +63,9 @@
     h2 { font: 700 13.6px/1.4 var(--sans); color: var(--teal-dark); letter-spacing: 0.075em; text-transform: uppercase; padding-bottom: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 9px; }
     h3 { font: 700 11px/1.3 var(--sans); color: var(--label); letter-spacing: 0.1em; text-transform: uppercase; margin: 14px 0 4px; }
     h2 + h3 { margin-top: 4px; }
+    h2, h3 { break-after: avoid; }
+    section.keep { break-inside: avoid; }
+    @media print { .page-break { break-before: page; margin-top: 0; } }
 
     /* Dated entries */
     .entry { display: grid; grid-template-columns: var(--date-col) minmax(0, 1fr); margin-top: 5.5px; break-inside: avoid; }
@@ -89,7 +92,6 @@
     sup { font-size: 9px; line-height: 0; }
     .note { margin-top: 2px; padding-left: 15px; font: italic 11.3px var(--sans); color: var(--muted); }
     .posters li { margin-bottom: 4.5px; }
-    @media print { .page-break { break-before: page; margin-top: 0; } }
     .posters i { color: var(--text); }
     .posters a i { color: var(--teal-dark); }
   </style>
@@ -153,15 +155,14 @@
     </ul>
     <p class="note"><sup>*</sup>Equal contribution.</p>
 
-    <h3 class="page-break">Selected posters</h3>
+    <h3 class="page-break">Additional posters</h3>
     <ul class="posters">
-      <li><b>2026:</b> <a href="https://www.cclear.cc/2026">CLeaR 2026</a> (<a href="https://arxiv.org/abs/2601.10531"><i>Coarsening Causal DAG Models</i></a>; <a href="https://arxiv.org/pdf/2505.11211"><i>Bayesian Hierarchical Invariant Prediction</i></a>).</li>
       <li><b>2025:</b> <a href="https://impact-25.causal.dev/schedule/#poster-session">EurIPS 2025 Causality for Impact Workshop</a> (<i>Learning Interventionally Consistent Surrogates for Climate Adaptation</i>); <a href="https://ais25.eu/">AI in Science Summit (AIS2025)</a> (<a href="https://mlsm.man.dtu.dk/research-projects/apex/"><i>The APEX Project: Initial Results and Outlook</i></a>).</li>
       <li><b>2022:</b> <a href="https://www.or2022.de/downloads/program-gor2022%20.pdf">International Conference on Operations Research (GOR)</a>, Karlsruhe — <i>Improving Zalando’s Warehouse Efficiency by Relocating Items</i>.</li>
     </ul>
   </section>
 
-  <section>
+  <section class="keep">
     <h2>Grants &amp; Funding</h2>
     <div class="entry">
       <div class="when">2026</div>
