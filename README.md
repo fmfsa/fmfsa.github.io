@@ -22,6 +22,12 @@ python3 -m http.server 8000
 
 Pushes to `main` trigger `.github/workflows/deploy.yml`, which publishes the repo root to the `gh-pages` branch served by GitHub Pages at https://fmfsa.github.io/.
 
-## CV auto-update
+## CV
 
-`.github/workflows/update-cv.yml` runs daily (and on manual dispatch): it downloads the CV PDF from Google Drive and, if it changed, commits it to `assets/Francisco-Madaleno-CV.pdf` and redeploys. The file must stay shared as "Anyone with the link: Viewer". To update the CV, replace the file in Drive with "Manage versions" so its ID (and the workflow's link) stays the same.
+`cv/index.html` is the source of the CV. To regenerate `assets/Francisco-Madaleno-CV.pdf` after editing it (A4, two pages, footer from CSS `@page` margin boxes; needs Chrome 131 or later):
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=assets/Francisco-Madaleno-CV.pdf "file://$PWD/cv/index.html"
+```
+
+Then upload the new PDF to the Google Drive CV file with "Manage versions" (so its ID stays the same). `.github/workflows/update-cv.yml` runs daily (and on manual dispatch): it downloads that Drive file and, if it differs from `assets/Francisco-Madaleno-CV.pdf`, commits it and redeploys, so a PDF committed here without updating Drive is overwritten by the Drive copy. The file must stay shared as "Anyone with the link: Viewer".
