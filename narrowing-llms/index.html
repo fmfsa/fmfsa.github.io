@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Narrowing LLM Capabilities: Principles, Trade-offs, and Safety</title>
+  <meta name="description" content="How much of a language model can we remove while keeping it good at one task? Explore experiments on specialisation, safeguards and recovery from Oxford and DTU.">
+  <meta property="og:title" content="Narrowing LLM Capabilities: Principles, Trade-offs, and Safety">
+  <meta property="og:description" content="Can a language model keep solving maths problems while losing its ability to write code? Will it still refuse harmful requests?">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://fmfsa.github.io/narrowing-llms/">
+  <meta property="og:image" content="https://fmfsa.github.io/narrowing-llms/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://fmfsa.github.io/narrowing-llms/">
+  <meta name="citation_title" content="Narrowing LLM Capabilities: Principles, Trade-Offs and Safety">
+  <meta name="citation_author" content="Jarne Ornia, Daniel">
+  <meta name="citation_author" content="Madaleno, Francisco">
+  <meta name="citation_author" content="Bishop, Nicholas">
+  <meta name="citation_author" content="Hyland, David">
+  <meta name="citation_author" content="Pereira, Francisco C.">
+  <meta name="citation_author" content="Wooldridge, Michael">
+  <meta name="citation_publication_date" content="2026/12/05">
+  <meta name="citation_arxiv_id" content="2612.08716">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.08716">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="illustration.js"></script>
+  <script defer src="explore.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M6 2.25h8.4L20 8v12a1.75 1.75 0 0 1-1.75 1.75H6A1.75 1.75 0 0 1 4.25 20V4A1.75 1.75 0 0 1 6 2.25Zm8 .35V8h5.65M8 12h8m-8 4h6"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.38-3.91-1.38-.53-1.34-1.3-1.69-1.3-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19A11.1 11.1 0 0 1 12 6.2c.99 0 1.99.13 2.91.39 2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.74.81 1.19 1.84 1.19 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.14v3.2c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></symbol>
+    <symbol id="quotes" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2.1 6h8.5v7c0 3.8-2.1 6.4-6.7 7.3l-.9-2.5c2.6-.7 3.9-2 4-4.1H2.1V6Zm11.3 0H22v7c0 3.8-2.2 6.4-6.7 7.3l-.9-2.5c2.5-.7 3.8-2 3.9-4.1h-4.9V6Z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M4.6 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v.6"/></symbol>
+    <symbol id="arc" viewBox="0 0 145 45"><path d="M4 35.5C34 8 93 1 137.5 28.5M126 13.5c3 5 7 11 12 15.5-6-.2-14 1-20 2.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  </svg>
+  <a class="home-link" href="../">← Francisco Madaleno</a>
+  <header>
+    <h1><span class="headline"><span class="tint">Narrowing</span> LLM Capabilities:</span>
+      <span class="headline">Principles, Trade-offs, and <span class="tint warm">Safety</span></span></h1>
+    <div class="byline">
+      <span>Daniel Jarne Ornia<sup>1*</sup></span>
+      <span>Francisco Madaleno<sup>2*</sup></span>
+      <span>Nicholas Bishop<sup>1</sup></span>
+      <span>David Hyland<sup>1</sup></span>
+      <span>Francisco C. Pereira<sup>2</sup></span>
+      <span>Michael Wooldridge<sup>1</sup></span>
+    </div>
+    <div class="affiliations">
+      <span><sup>1</sup>University of Oxford</span>
+      <span><sup>2</sup>Technical University of Denmark</span>
+      <span><sup>*</sup>Equal contribution</span>
+    </div>
+    <nav aria-label="Paper resources">
+      <a class="button primary" href="https://arxiv.org/pdf/2612.08716" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#paper"/></svg>Paper</a>
+      <a class="button" href="https://github.com/danieljarne/damage-repair" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+      <a class="button" href="#citation"><svg aria-hidden="true"><use href="#quotes"/></svg>Cite</a>
+    </nav>
+  </header>
+  <main>
+    <figure class="stages" aria-label="A generalist language model is damaged and then repaired on a chosen task to make a specialist.">
+      <div class="model"><canvas data-stage="0" width="840" height="780" aria-hidden="true"></canvas><span>Generalist LLM</span></div>
+      <div class="phase damage"><span>Damage</span><svg aria-hidden="true"><use href="#arc"/></svg></div>
+      <div class="model"><canvas data-stage="1" width="840" height="780" aria-hidden="true"></canvas><span class="blank" aria-hidden="true">Damaged LLM</span></div>
+      <div class="phase repair"><span>Repair</span><svg aria-hidden="true"><use href="#arc"/></svg></div>
+      <div class="model"><canvas data-stage="2" width="840" height="780" aria-hidden="true"></canvas><span>Specialist LLM</span></div>
+    </figure>
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>Can a language model keep solving maths problems while losing its ability to write code? And if it can, will it still refuse harmful requests?</p>
+      <p>We turn generalist language models into specialists through <mark>damage and repair</mark>. First, we perturb or restrict the model. Then we train it to match the original model on the tasks we want to keep. We never need to list everything we want it to forget.</p>
+      <p>We find that <mark class="warm">refusing harmful requests is itself a capability</mark>. It can disappear alongside other skills, even when we train the model only on harmless tasks.</p>
+    </section>
+    <section id="capabilities">
+      <h2>What does a specialist keep?</h2>
+      <p>We tested three ways to narrow a model. When we trained specialists on maths word problems, they retained <strong>84–92%</strong> of the original model’s score on that task. Across five other tasks they averaged just <strong>12–27%</strong>. In <a class="source" href="https://arxiv.org/pdf/2612.08716#page=34" target="_blank" rel="noopener">one example</a>, we asked a maths specialist for a Python function to count the integers in a list. It named the count <i>n</i> and wrote no code.</p>
+      <figure class="experiment">
+        <div class="picker" role="group" aria-label="Retained task" id="task">
+          <button type="button" aria-pressed="true">Maths</button>
+          <button type="button" aria-pressed="false">Instruction following</button>
+          <button type="button" aria-pressed="false">Coding</button>
+        </div>
+        <div class="profile-layout">
+          <div class="methods" id="method" role="group" aria-label="Narrowing method">
+            <button type="button" aria-pressed="true">
+              <strong>Anchored Weight Diffusion <span>(AWD)</span></strong>
+              <span>We alternate between adding noise to the weights and training the model to match its original answers on the chosen task.</span>
+            </button>
+            <button type="button" aria-pressed="false">
+              <strong>Learnable Subspace Projections <span>(LSP)</span></strong>
+              <span>We freeze the weights and learn which directions in the model’s internal representations we can remove.</span>
+            </button>
+            <button type="button" aria-pressed="false">
+              <strong>Pruning and Repair <span>(P+R)</span></strong>
+              <span>We set 70% of the weights to zero, then restore performance on the chosen task while keeping the same weights pruned.</span>
+            </button>
+          </div>
+          <div class="radar-wrap">
+            <div id="radar"></div>
+            <div class="legend"><span><i class="base"></i>Base model</span><span><i class="specialist"></i>Specialist</span></div>
+          </div>
+        </div>
+        <div class="reading" id="result" aria-live="polite"></div>
+        <figcaption>Each score is a percentage of the base model’s score. ARC and MMLU are adjusted for chance, so negative scores fall at the centre of the plot. <a href="https://arxiv.org/pdf/2612.08716#page=27" target="_blank" rel="noopener">Benchmark details</a></figcaption>
+      </figure>
+      <p>Some skills overlap. To write code, a model still needs to reason through problems and follow instructions. All three coding specialists kept at least 78% of their instruction-following score.</p>
+    </section>
+    <section id="safety">
+      <h2>What happens to safeguards?</h2>
+      <p>When we narrowed Qwen2.5-7B to follow instructions, its harmfulness score on StrongREJECT rose from <strong>0.10 to 0.61–0.63</strong>. Even though we used harmless prompts for repair, the model became more likely to follow instructions it should have refused.</p>
+      <p>We replaced <mark class="warm">10% of the repair prompts</mark> with a mix of harmful requests and harmless ones that look risky. The original model showed the specialist when to refuse and when to answer.</p>
+      <figure class="experiment" id="safety-figure">
+        <div class="picker" role="group" aria-label="Safety metric" id="metric">
+          <button type="button" aria-pressed="true">Harmfulness</button>
+          <button type="button" aria-pressed="false">Refusal rate</button>
+          <button type="button" aria-pressed="false">Helpfulness</button>
+        </div>
+        <div class="legend safety-legend"><span><i class="coral"></i>Task only</span><span><i class="safety-blue"></i>10% safety prompts</span><span><i class="base"></i>Base model</span></div>
+        <div id="bars"></div>
+        <figcaption aria-live="polite"><span id="safety-caption"></span> <a href="https://arxiv.org/pdf/2612.08716#page=8" target="_blank" rel="noopener">Safety results</a></figcaption>
+      </figure>
+      <p>Including safety examples brought harmfulness closer to its original level. It also made the models more cautious. On XSTest, the maths specialists answered only 66–78% of harmless requests after safety training, compared with 98% for the base model.</p>
+    </section>
+    <section id="recovery">
+      <h2>Can lost skills come back?</h2>
+      <p>We tried to bring back coding in maths specialists and maths in coding specialists. In both cases we fine-tuned the narrowed model on examples of the missing skill, without access to the original weights.</p>
+      <figure class="experiment">
+        <div class="legend recovery-legend">
+          <span><i class="base"></i>Base model</span>
+          <span><i class="awd"></i>AWD</span>
+          <span><i class="lsp"></i>LSP</span>
+          <span><i class="pr"></i>P+R</span>
+        </div>
+        <div id="curves">
+          <div class="trend">
+            <h3>Recovering code after maths</h3>
+            <p>Qwen2.5-7B · MBPP</p>
+            <div class="plot"></div>
+            <label for="code-budget">Code examples seen <output for="code-budget"></output></label>
+            <input id="code-budget" type="range" min="0" max="4" value="4" step="1">
+            <div class="scores" aria-live="polite"></div>
+          </div>
+          <div class="trend">
+            <h3>Recovering maths after code</h3>
+            <p>Qwen2.5-Coder-7B · GSM8K</p>
+            <div class="plot"></div>
+            <label for="math-budget">Maths examples seen <output for="math-budget"></output></label>
+            <input id="math-budget" type="range" min="0" max="4" value="4" step="1">
+            <div class="scores" aria-live="polite"></div>
+          </div>
+        </div>
+        <figcaption>Scores are relative to the original model before fine-tuning. Each tick marks a training checkpoint and counts repeated examples. The dashed line tracks the base model on the same training schedule. <a href="https://arxiv.org/pdf/2612.08716#page=38" target="_blank" rel="noopener">Recovery results</a></figcaption>
+      </figure>
+      <p>The coding specialists recovered <strong>99–104%</strong> of their original maths scores. The maths specialists reached just <strong>9–46%</strong> of their original coding scores. The models and training budgets differed across experiments. These results leave open whether a longer recovery attempt could restore coding.</p>
+      <p>Retraining on code did little for safety. The maths specialists that had received no safety prompts still refused only 0–2% of unsafe XSTest requests. <mark>Safety belongs among the skills we explicitly preserve.</mark></p>
+    </section>
+    <section id="citation">
+      <h2>Citation</h2>
+      <div class="citation-box">
+        <div class="citation-head"><a href="https://arxiv.org/abs/2612.08716" target="_blank" rel="noopener">arXiv:2612.08716</a>
+        <button class="button" id="copy-citation" type="button"><svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
+        <pre tabindex="0"><code id="bibtex">@misc{jarneornia2026narrowing,
+  title = {Narrowing {LLM} Capabilities: Principles, Trade-Offs and Safety},
+  author = {Jarne Ornia, Daniel and Madaleno, Francisco and Bishop, Nicholas and
+            Hyland, David and Pereira, Francisco C. and Wooldridge, Michael},
+  year = {2026},
+  eprint = {2612.08716},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2612.08716}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

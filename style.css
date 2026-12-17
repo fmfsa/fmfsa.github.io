@@ -1,7 +1,7 @@
 /* Francisco Madaleno — personal academic site */
 
 :root {
-  --bg: #fafcfc;
+  --bg: #ffffff;
   --cream: #e9f3f1;
   --ink: #0f1a19;
   --body: #24332f;
@@ -14,8 +14,6 @@
   --hover: #e2eeeb;
   --selection: #c9e1dc;
   --card-border: #dfebe8;
-  --graph-edge: #a2bbb6;
-  --graph-node: #66897f;
   --serif: "Newsreader", Georgia, serif;
   --mono: "IBM Plex Mono", monospace;
 }
@@ -433,6 +431,7 @@ main > section {
 .publication-title a:hover { color: var(--accent); }
 .publication-authors { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .publication-authors strong { font-weight: 500; color: var(--body); }
+.equal-contrib { font-size: 12.5px; white-space: nowrap; }
 .publication-summary { margin: 8px 0 12px; font-size: 15.5px; line-height: 1.5; color: var(--body); }
 .publication-summary strong { font-weight: 600; }
 .publication-meta { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--muted); }
@@ -442,15 +441,6 @@ main > section {
 .award { color: var(--accent); font-weight: 600; white-space: nowrap; }
 .publication-topic { border: 1px solid var(--hairline); border-radius: 20px; padding: 4px 10px; font-family: var(--mono); font-size: 10px; line-height: 1.5; }
 
-/* Micro-level data condenses into a cyclic causal graph, whose cycles merge into single nodes. */
-main > .hero { border-bottom: none; padding-bottom: 24px; }
-.research-graph { margin: 4px 0 0; padding: 0 28px 36px; border-bottom: 1px solid var(--hairline); }
-.research-graph svg { display: block; width: 100%; height: clamp(150px, 25vw, 250px); overflow: visible; }
-.graph-edges { fill: none; stroke: var(--graph-edge); stroke-width: 1.5; }
-#graph-arrow path { fill: none; stroke: var(--graph-edge); stroke-width: 1.1; }
-.graph-particles circle { fill: var(--graph-node); }
-.graph-nodes circle { fill: var(--cream); stroke: var(--graph-node); stroke-width: 1.6; }
-.graph-nodes circle.graph-merged { fill: var(--cream); stroke: var(--accent); stroke-width: 2.2; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 2px; }
 
 @media (max-width: 800px) {
@@ -469,7 +459,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .hero .kicker { font-size: 10.5px; line-height: 1.7; }
   .hero-lede { font-size: 18px; }
   .headshot { width: 150px; height: 150px; }
-  .research-graph { padding: 0 0 24px; }
   .about, .interests-grid { grid-template-columns: 1fr; }
   .about { gap: 24px; }
   .about, .interests, .selected-pubs, .news, .pub-section { padding: 42px 0; }
